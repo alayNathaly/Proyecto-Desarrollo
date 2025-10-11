@@ -1,56 +1,54 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <pthread.h>
-#include <semaphore.h>
-#include <unistd.h>
-#include <time.h>
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <pthread.h>
+    #include <semaphore.h>
+    #include <unistd.h>
+    #include <time.h>
 
-int NUM_PRODUCTORES;
-int NUM_CONSUMIDORES;
-int TAM_BUFFER;
-int NUM_DISPOSITIVOS;      
-long META_ITEMS;          
+    int NUM_PRODUCTORES;
+    int NUM_CONSUMIDORES;
+    int TAM_BUFFER;
+    int NUM_DISPOSITIVOS;      
+    long META_ITEMS;          
 
-int *buffer_circular = NULL; // arreglo buffer
-int in_idx = 0;              // la próxima posición para insertar
-int out_idx = 0;             // la próxima posición para extraer
+    int *buffer_circular = NULL; // arreglo buffer
+    int in_idx = 0;              // la próxima posición para insertar
+    int out_idx = 0;             // la próxima posición para extraer
 
-// semáforos para el buffer
-sem_t sem_vacios;  // cuenta espacios libres
-sem_t sem_llenos;  // cuenta elementos disponibles
-sem_t sem_mutex;   
+    // semáforos para el buffer
+    sem_t sem_vacios;  // cuenta espacios libres
+    sem_t sem_llenos;  // cuenta elementos disponibles
+    sem_t sem_mutex;   
 
-// dispositivos compartidos
-sem_t sem_dispositivos;
+    // dispositivos compartidos
+    sem_t sem_dispositivos;
 
-// contadores globales 
-pthread_mutex_t mtx_cont = PTHREAD_MUTEX_INITIALIZER;
-long producidos = 0;   // cuántos ítems se han producido en total
-long consumidos = 0;   // cuántos ítems se han consumido en total
+    // contadores globales 
+    pthread_mutex_t mtx_cont = PTHREAD_MUTEX_INITIALIZER;
+    long producidos = 0;   // cuántos ítems se han producido en total
+    long consumidos = 0;   // cuántos ítems se han consumido en total
 
+    int productores_terminaron = 0;
 
-int productores_terminaron = 0;
-
-
-static void dormir_un_poquito() {
+    static void dormir_un_poquito() {
     usleep(10000 + rand() % 90000);
-}
+    }
 
-// inserta un número en el buffer 
-static void buffer_insertar(int valor) {
+    // inserta un número en el buffer 
+    static void buffer_insertar(int valor) {
     buffer_circular[in_idx] = valor;
     in_idx = (in_idx + 1) % TAM_BUFFER;
-}
+    }
 
-// extrae un número del buffer 
-static int buffer_extraer() {
+    // extrae un número del buffer 
+    static int buffer_extraer() {
     int val = buffer_circular[out_idx];
     out_idx = (out_idx + 1) % TAM_BUFFER;
     return val;
-}
+    }
 
-// Hilo Productor
-void* hilo_productor(void *arg) {
+    // Hilo Productor
+    void* hilo_productor(void *arg) {
     long id = (long)arg;
 
     while (1) {
@@ -79,10 +77,10 @@ void* hilo_productor(void *arg) {
 
     printf("[Prod %ld] terminé.\n", id);
     return NULL;
-}
+    }
 
-// Hilo Consumidor
-void* hilo_consumidor(void *arg) {
+    // Hilo Consumidor
+    void* hilo_consumidor(void *arg) {
     long id = (long)arg;
 
     while (1) {
@@ -126,9 +124,9 @@ void* hilo_consumidor(void *arg) {
 
     printf("[Cons %ld] terminé.\n", id);
     return NULL;
-}
+    }
 
-int main(void) {
+    int main(void) {
     srand((unsigned)time(NULL));
 
     //Leer parámetros del usuario
